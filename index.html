@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PHC Generator Time</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0a0e1a, #141a2d);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.15) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 15px;
+            position: relative;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 10px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #10b981);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: #94a3b8;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .watch-container {
+            background: rgba(17, 24, 39, 0.85);
+            border-radius: 22px;
+            padding: 30px 25px;
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.4),
+                0 5px 15px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .watch-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, #3b82f6, #10b981, #3b82f6);
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
+        }
+        
+        .time-display {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 20px 15px;
+            border-radius: 18px;
+            background: rgba(10, 15, 30, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .time-display::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+            opacity: 0.5;
+            z-index: 0;
+        }
+        
+        .time {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 3px;
+            color: #f8fafc;
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            line-height: 1.1;
+        }
+        
+        .am-pm {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-left: 8px;
+            color: #34d399;
+            vertical-align: top;
+        }
+        
+        .date {
+            font-size: 1.6rem;
+            color: #cbd5e1;
+            margin-top: 5px;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .control-panel {
+            background: rgba(10, 15, 30, 0.7);
+            border-radius: 18px;
+            padding: 25px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .control-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #60a5fa;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        
+        .time-controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .time-input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .time-input-label {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            color: #94a3b8;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .time-input {
+            width: 100%;
+            padding: 16px 12px;
+            font-size: 1.3rem;
+            text-align: center;
+            background: rgba(30, 41, 59, 0.9);
+            border: 2px solid #475569;
+            border-radius: 12px;
+            color: #f8fafc;
+            font-family: 'Orbitron', sans-serif;
+            transition: all 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .time-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .time-input.invalid {
+            border-color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+        
+        .ampm-group {
+            grid-column: span 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .ampm-buttons {
+            display: flex;
+            width: 100%;
+            max-width: 300px;
+            margin-top: 5px;
+        }
+        
+        .ampm-btn {
+            flex: 1;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 2px solid #475569;
+            background: rgba(30, 41, 59, 0.9);
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .ampm-btn:first-child {
+            border-radius: 12px 0 0 12px;
+            border-right: none;
+        }
+        
+        .ampm-btn:last-child {
+            border-radius: 0 12px 12px 0;
+        }
+        
+        .ampm-btn.active {
+            background: linear-gradient(to right, #3b82f6, #6366f1);
+            color: white;
+            border-color: #3b82f6;
+        }
+        
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 16px 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.7s;
+        }
+        
+        .btn:hover::after {
+            left: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            color: white;
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #475569, #334155);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #374151, #1f2937);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-secondary:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #34d399);
+            color: white;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669, #10b981);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-success:active {
+            transform: translateY(-1px);
+        }
+        
+        .mode-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 25px;
+            padding: 16px;
+            border-radius: 14px;
+            background: rgba(10, 15, 30, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .mode-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+        
+        .mode-status {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .system-mode {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1));
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .manual-mode {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.1));
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .error-message {
+            color: #ef4444;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.95rem;
+            min-height: 22px;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            display: none;
+            transition: all 0.3s;
+        }
+        
+        .error-message.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #64748b;
+            font-size: 0.9rem;
+            padding: 15px;
+        }
+        
+        /* Animations */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes timeUpdate {
+            0% { opacity: 0.8; transform: scale(0.98); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        .time-update {
+            animation: timeUpdate 0.4s ease;
+        }
+        
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .btn:hover {
+                transform: none !important;
+            }
+            
+            .btn:active {
+                transform: scale(0.98) !important;
+            }
+            
+            .time-input {
+                font-size: 1.4rem;
+                padding: 18px 12px;
+            }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .time {
+                font-size: 3.5rem;
+                letter-spacing: 2px;
+            }
+            
+            .am-pm {
+                font-size: 1.5rem;
+            }
+            
+            .date {
+                font-size: 1.4rem;
+            }
+            
+            .time-controls {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .ampm-group {
+                grid-column: span 2;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.9rem;
+            }
+            
+            .time {
+                font-size: 3rem;
+                letter-spacing: 1px;
+            }
+            
+            .watch-container {
+                padding: 25px 20px;
+            }
+            
+            .time-controls {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+            
+            .ampm-group {
+                grid-column: span 1;
+            }
+            
+            .ampm-buttons {
+                max-width: 100%;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .time {
+                font-size: 2.5rem;
+            }
+            
+            .date {
+                font-size: 1.2rem;
+            }
+            
+            .watch-container {
+                padding: 20px 15px;
+            }
+            
+            .control-panel {
+                padding: 20px 15px;
+            }
+            
+            .time-input {
+                padding: 16px 10px;
+                font-size: 1.2rem;
+            }
+            
+            .btn {
+                padding: 14px 16px;
+                font-size: 1rem;
+            }
+        }
+        
+        /* Landscape mode optimization */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                margin-bottom: 15px;
+            }
+            
+            .watch-container {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .time {
+                font-size: 3rem;
+                margin-bottom: 5px;
+            }
+            
+            .time-display {
+                margin-bottom: 15px;
+                padding: 15px;
+            }
+            
+            .control-panel {
+                padding: 20px;
+            }
+            
+            .button-group {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">PHC</div>
+                <h1>PHC GENERATOR TIME</h1>
+            </div>
+            <p class="subtitle">Precision time management for generator control systems</p>
+        </header>
+        
+        <main>
+            <div class="watch-container">
+                <div class="time-display">
+                    <div class="time" id="timeDisplay">
+                        00:00:00<span class="am-pm" id="amPmDisplay">AM</span>
+                    </div>
+                    <div class="date" id="dateDisplay">
+                        Monday, January 1, 2023
+                    </div>
+                </div>
+                
+                <div class="control-panel">
+                    <h2 class="control-title">TIME SETTINGS</h2>
+                    
+                    <div class="time-controls">
+                        <div class="time-input-group">
+                            <label class="time-input-label" for="hourInput">HOUR</label>
+                            <input type="number" id="hourInput" class="time-input" min="1" max="12" value="12" placeholder="1-12">
+                        </div>
+                        
+                        <div class="time-input-group">
+                            <label class="time-input-label" for="minuteInput">MINUTE</label>
+                            <input type="number" id="minuteInput" class="time-input" min="0" max="59" value="0" placeholder="0-59">
+                        </div>
+                        
+                        <div class="time-input-group">
+                            <label class="time-input-label" for="secondInput">SECOND</label>
+                            <input type="number" id="secondInput" class="time-input" min="0" max="59" value="0" placeholder="0-59">
+                        </div>
+                        
+                        <div class="time-input-group ampm-group">
+                            <label class="time-input-label">AM / PM</label>
+                            <div class="ampm-buttons">
+                                <button id="amBtn" class="ampm-btn active">AM</button>
+                                <button id="pmBtn" class="ampm-btn">PM</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="error-message" id="errorMessage"></div>
+                    
+                    <div class="button-group">
+                        <button id="setTimeBtn" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            SET TIME
+                        </button>
+                        
+                        <button id="toggleModeBtn" class="btn btn-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            TOGGLE MODE
+                        </button>
+                        
+                        <button id="resetBtn" class="btn btn-success">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                                <path d="M3 3v5h5"></path>
+                            </svg>
+                            RESET TO SYSTEM
+                        </button>
+                    </div>
+                    
+                    <div class="mode-indicator">
+                        <span class="mode-text">CURRENT MODE:</span>
+                        <span id="modeStatus" class="mode-status system-mode">SYSTEM TIME</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>PHC Generator Time System &copy; 2023 | Precision Time Management</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const timeDisplay = document.getElementById('timeDisplay');
+        const amPmDisplay = document.getElementById('amPmDisplay');
+        const dateDisplay = document.getElementById('dateDisplay');
+        const hourInput = document.getElementById('hourInput');
+        const minuteInput = document.getElementById('minuteInput');
+        const secondInput = document.getElementById('secondInput');
+        const amBtn = document.getElementById('amBtn');
+        const pmBtn = document.getElementById('pmBtn');
+        const setTimeBtn = document.getElementById('setTimeBtn');
+        const toggleModeBtn = document.getElementById('toggleModeBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const modeStatus = document.getElementById('modeStatus');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Application State
+        let isManualMode = false;
+        let manualTime = null;
+        let updateInterval = null;
+        let currentAmPm = 'AM';
+
+        // Days and months for date display
+        const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+        // Initialize the clock
+        function initClock() {
+            // Start the update interval
+            updateInterval = setInterval(updateClock, 1000);
+            
+            // Set initial display
+            updateClock();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Set input values to current time
+            setInputsToCurrentTime();
+            
+            // Initialize AM/PM buttons
+            updateAmPmButtons();
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Set manual time button
+            setTimeBtn.addEventListener('click', setManualTime);
+            
+            // Toggle mode button
+            toggleModeBtn.addEventListener('click', toggleMode);
+            
+            // Reset button
+            resetBtn.addEventListener('click', resetToSystemTime);
+            
+            // AM/PM buttons
+            amBtn.addEventListener('click', () => setAmPm('AM'));
+            pmBtn.addEventListener('click', () => setAmPm('PM'));
+            
+            // Input validation
+            hourInput.addEventListener('input', validateHourInput);
+            minuteInput.addEventListener('input', validateMinuteInput);
+            secondInput.addEventListener('input', validateSecondInput);
+            
+            // Touch-friendly input handling
+            hourInput.addEventListener('touchstart', (e) => e.stopPropagation());
+            minuteInput.addEventListener('touchstart', (e) => e.stopPropagation());
+            secondInput.addEventListener('touchstart', (e) => e.stopPropagation());
+            
+            // Allow Enter key to set time
+            [hourInput, minuteInput, secondInput].forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        setManualTime();
+                    }
+                });
+            });
+            
+            // Prevent zoom on double-tap
+            document.addEventListener('dblclick', (e) => {
+                if (e.target.classList.contains('time-input')) {
+                    e.preventDefault();
+                }
+            });
+        }
+
+        // Update the clock display
+        function updateClock() {
+            let now;
+            
+            if (isManualMode && manualTime) {
+                // Use manually set time
+                now = new Date(manualTime);
+                // Increment manual time by 1 second
+                manualTime.setSeconds(manualTime.getSeconds() + 1);
+            } else {
+                // Use system time
+                now = new Date();
+            }
+            
+            // Get time components
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let seconds = now.getSeconds();
+            let ampm = hours >= 12 ? 'PM' : 'AM';
+            
+            // Convert to 12-hour format
+            hours = hours % 12;
+            hours = hours ? hours : 12; // the hour '0' should be '12'
+            
+            // Format time to always show two digits
+            const formattedHours = hours.toString().padStart(2, '0');
+            const formattedMinutes = minutes.toString().padStart(2, '0');
+            const formattedSeconds = seconds.toString().padStart(2, '0');
+            
+            // Get date components
+            const day = days[now.getDay()];
+            const month = months[now.getMonth()];
+            const date = now.getDate();
+            const year = now.getFullYear();
+            
+            // Update display with animation
+            timeDisplay.classList.remove('time-update');
+            void timeDisplay.offsetWidth; // Trigger reflow
+            timeDisplay.classList.add('time-update');
+            
+            timeDisplay.innerHTML = `${formattedHours}:${formattedMinutes}:${formattedSeconds}<span class="am-pm">${ampm}</span>`;
+            dateDisplay.textContent = `${day}, ${month} ${date}, ${year}`;
+            
+            // Update AM/PM display
+            currentAmPm = ampm;
+            updateAmPmButtons();
+        }
+
+        // Set inputs to current system time
+        function setInputsToCurrentTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            
+            // Convert to 12-hour format
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            
+            hourInput.value = hours;
+            minuteInput.value = now.getMinutes();
+            secondInput.value = now.getSeconds();
+            currentAmPm = ampm;
+            updateAmPmButtons();
+        }
+
+        // Update AM/PM buttons state
+        function updateAmPmButtons() {
+            amBtn.classList.toggle('active', currentAmPm === 'AM');
+            pmBtn.classList.toggle('active', currentAmPm === 'PM');
+        }
+
+        // Set AM/PM value
+        function setAmPm(value) {
+            currentAmPm = value;
+            updateAmPmButtons();
+        }
+
+        // Validate hour input
+        function validateHourInput() {
+            const hour = parseInt(hourInput.value);
+            
+            if (isNaN(hour) || hour < 1 || hour > 12) {
+                hourInput.classList.add('invalid');
+                showError('Hour must be between 1 and 12');
+                return false;
+            } else {
+                hourInput.classList.remove('invalid');
+                hideError();
+                return true;
+            }
+        }
+
+        // Validate minute input
+        function validateMinuteInput() {
+            const minute = parseInt(minuteInput.value);
+            
+            if (isNaN(minute) || minute < 0 || minute > 59) {
+                minuteInput.classList.add('invalid');
+                showError('Minute must be between 0 and 59');
+                return false;
+            } else {
+                minuteInput.classList.remove('invalid');
+                hideError();
+                return true;
+            }
+        }
+
+        // Validate second input
+        function validateSecondInput() {
+            const second = parseInt(secondInput.value);
+            
+            if (isNaN(second) || second < 0 || second > 59) {
+                secondInput.classList.add('invalid');
+                showError('Second must be between 0 and 59');
+                return false;
+            } else {
+                secondInput.classList.remove('invalid');
+                hideError();
+                return true;
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+
+        // Hide error message
+        function hideError() {
+            errorMessage.classList.remove('show');
+        }
+
+        // Set manual time based on input values
+        function setManualTime() {
+            // Validate all inputs
+            const isHourValid = validateHourInput();
+            const isMinuteValid = validateMinuteInput();
+            const isSecondValid = validateSecondInput();
+            
+            if (!isHourValid || !isMinuteValid || !isSecondValid) {
+                return;
+            }
+            
+            // Get values from inputs
+            let hours = parseInt(hourInput.value);
+            const minutes = parseInt(minuteInput.value);
+            const seconds = parseInt(secondInput.value);
+            const ampm = currentAmPm;
+            
+            // Convert to 24-hour format
+            if (ampm === 'PM' && hours < 12) {
+                hours += 12;
+            } else if (ampm === 'AM' && hours === 12) {
+                hours = 0;
+            }
+            
+            // Create new date with manual time
+            const now = new Date();
+            manualTime = new Date(
+                now.getFullYear(),
+                now.getMonth(),
+                now.getDate(),
+                hours,
+                minutes,
+                seconds
+            );
+            
+            // Switch to manual mode
+            isManualMode = true;
+            updateModeDisplay();
+            
+            // Update clock immediately
+            updateClock();
+            
+            // Show success message
+            showError('Manual time set successfully!');
+            errorMessage.style.color = '#34d399';
+            errorMessage.style.backgroundColor = 'rgba(52, 211, 153, 0.15)';
+            errorMessage.style.borderColor = 'rgba(52, 211, 153, 0.3)';
+            
+            // Reset error message after 2 seconds
+            setTimeout(() => {
+                errorMessage.style.color = '#ef4444';
+                errorMessage.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                errorMessage.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+                hideError();
+            }, 2000);
+        }
+
+        // Toggle between system and manual mode
+        function toggleMode() {
+            isManualMode = !isManualMode;
+            
+            if (isManualMode && !manualTime) {
+                // If switching to manual mode but no manual time is set, use current time
+                manualTime = new Date();
+            }
+            
+            updateModeDisplay();
+            
+            // Update clock immediately
+            updateClock();
+            
+            // Provide haptic feedback on mobile if available
+            if (window.navigator.vibrate) {
+                window.navigator.vibrate(50);
+            }
+        }
+
+        // Update mode display
+        function updateModeDisplay() {
+            if (isManualMode) {
+                modeStatus.textContent = 'MANUAL TIME';
+                modeStatus.className = 'mode-status manual-mode';
+                toggleModeBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    SYSTEM MODE
+                `;
+            } else {
+                modeStatus.textContent = 'SYSTEM TIME';
+                modeStatus.className = 'mode-status system-mode';
+                toggleModeBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    MANUAL MODE
+                `;
+            }
+        }
+
+        // Reset to system time
+        function resetToSystemTime() {
+            isManualMode = false;
+            manualTime = null;
+            updateModeDisplay();
+            setInputsToCurrentTime();
+            updateClock();
+            
+            // Show reset message
+            showError('Reset to system time successfully!');
+            errorMessage.style.color = '#34d399';
+            errorMessage.style.backgroundColor = 'rgba(52, 211, 153, 0.15)';
+            errorMessage.style.borderColor = 'rgba(52, 211, 153, 0.3)';
+            
+            // Reset error message after 2 seconds
+            setTimeout(() => {
+                errorMessage.style.color = '#ef4444';
+                errorMessage.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                errorMessage.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+                hideError();
+            }, 2000);
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initClock);
+        
+        // Prevent bounce on mobile
+        document.addEventListener('touchmove', (e) => {
+            if (e.scale !== 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
